@@ -67,7 +67,7 @@
 .watermark {
   position: absolute;
   top: 0; left: 0;
-  background-image: url("spot2-watermark.png");
+  background-image: url("images/spot2-watermark.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: 205mm 205mm;   /* Carta 215.9x279.4mm en el one-pager;
