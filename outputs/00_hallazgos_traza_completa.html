@@ -10516,6 +10516,136 @@ terminado.
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1b1a7985">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Los-5-prompts-de-mayor-impacto-verificable">Los 5 prompts de mayor impacto verificable<a class="anchor-link" href="#Los-5-prompts-de-mayor-impacto-verificable">¶</a></h3><p>Fase 6 de la depuración final (<code>Plan_ejecucion.md</code>, sesión de limpieza). Selección de los 5
+prompts con mayor impacto real y verificable en una decisión o artefacto final, de entre todos
+los usados en el proyecto -- citados solo si su texto exacto pudo verificarse contra la
+transcripción real de la sesión (el mismo estándar que exige la nota de metodología de la
+celda anterior: nunca reconstruido de memoria). Para cada uno: el prompt, con qué skill
+interactuó, su sinergia con las reglas de <code>Plan_ejecucion.md</code>, y qué funcionó / qué no.</p>
+<hr/>
+<p><strong>1. Fase 0 — inventario y confirmación antes de tocar datos</strong></p>
+<blockquote>
+<p>"Antes de escribir o ejecutar nada: lee completo el proyecto -- assessment.md,
+README-candidate.md, feature_dictionary.md, Plan_ejecucion.md, y haz un inventario de las
+tablas en data/candidate/ (shape y columnas, sin analizar aún). Luego dame un resumen de
+máximo 10 líneas confirmando que entendiste: 1) las 6 tablas y sus llaves de unión, 2) el
+orden de fases del plan, 3) la regla de 'ninguna decisión sin prueba estadística previa'.
+No empieces la Fase 0 hasta que yo confirme el resumen."</p>
+</blockquote>
+<ul>
+<li><strong>Skill:</strong> <code>data-scientist</code> (invocado implícitamente por la regla de <code>CLAUDE.md</code>: "Usa el
+skill <code>data-scientist</code> para todo el trabajo de modelado y EDA").</li>
+<li><strong>Sinergia con Plan_ejecucion.md:</strong> el propio prompt puso el gate transversal del plan
+("ninguna decisión sin prueba estadística") como condición de entrada a la Fase 0, antes de
+que existiera ningún hallazgo que proteger.</li>
+<li><strong>Qué funcionó:</strong> forzó una lectura completa del proyecto antes de asumir estructura de datos
+no verificada.</li>
+<li><strong>Qué no:</strong> N/A — el resumen se aprobó sin correcciones ("Ok").</li>
+</ul>
+<hr/>
+<p><strong>2. Construcción del deck ejecutivo (8 slides)</strong></p>
+<blockquote>
+<p>"Vamos a construir las SLIDES EJECUTIVAS finales (8 slides, 16:9) usando la skill
+<code>slides-pdf</code>. Confirma que la detectaste antes de avanzar. PASO 0 — Antes de cualquier otra
+cosa: localiza en el proyecto la bitácora de hallazgos generada previamente en esta sesión...
+Si NO la encuentras en disco, dímelo explícitamente y pídeme que la pegue/exporte — no
+construyas nada con datos supuestos mientras tanto. [...] Si necesitas un elemento visual que
+no puedas generar con los datos o archivos del proyecto, DETENTE y pídemelo explícitamente
+antes de continuar."</p>
+</blockquote>
+<ul>
+<li><strong>Skill:</strong> <code>slides-pdf</code>.</li>
+<li><strong>Sinergia con Plan_ejecucion.md:</strong> el "Paso 0" del propio prompt reprodujo el gate
+transversal del plan a nivel de comunicación — "no construyas nada con datos supuestos" es la
+misma regla que rige cada decisión analítica, aplicada ahora a un entregable visual.</li>
+<li><strong>Qué funcionó:</strong> el gate se activó dos veces en la práctica, no solo en la teoría: la
+bitácora no estaba en disco (se recuperó vía WebFetch del artifact publicado, con
+confirmación explícita del usuario) y el mapa de México necesitaba geometría real que el
+proyecto no tenía (se detuvo y preguntó, en vez de fabricar un mapa genérico).</li>
+<li><strong>Qué no:</strong> el primer intento de mapa (geopandas + Natural Earth) tuvo etiquetas sobrepuestas
+en el clúster central (Puebla/CDMX/Edomex/Querétaro) — requirió una segunda iteración con
+numeración 1-4 y leyenda aparte.</li>
+</ul>
+<hr/>
+<p><strong>3. Auditoría final adversarial, pre-entrega</strong></p>
+<blockquote>
+<p>"Vamos a hacer la AUDITORÍA FINAL previa a entrega, más profunda que la segunda evaluación
+anterior. Actúa como auditor externo escéptico — el objetivo es encontrar huecos ahora, no
+confirmar que todo está bien. Córrela en sesión nueva si es posible. No corrijas nada
+todavía, solo audita y reporta." (+ 6 secciones de alcance obligatorio: re-derivación del
+modelo, métricas, costo de FP/FN, inferencia causal, barrido contra <code>assessment.md</code>,
+preguntas de evaluador anticipadas).</p>
+</blockquote>
+<ul>
+<li><strong>Skill:</strong> ninguna — se lanzó un agente <code>general-purpose</code> fresco, sin contexto heredado,
+exactamente como pedía "córrela en sesión nueva si es posible".</li>
+<li><strong>Sinergia con Plan_ejecucion.md:</strong> aplicación del principio "ninguna decisión sin prueba" a
+una meta-escala — auditar si las pruebas anteriores (la primera auditoría, el propio
+notebook) sostenían su propio estándar bajo re-derivación independiente, no solo relectura.</li>
+<li><strong>Qué funcionó:</strong> encontró un hallazgo crítico real que la primera auditoría no había visto —
+<code>outputs/slides.pdf</code> no era reproducible por el pipeline documentado. También re-derivó de
+forma independiente (bootstrap con semillas nuevas, un tercer modelo Random Forest) la
+decisión de usar Logistic Regression sobre LightGBM, y la conclusión no cambió.</li>
+<li><strong>Qué no:</strong> el hallazgo de heterogeneidad de errores por segmento (p=0.088-0.093) reveló que
+el proyecto había redondeado "zona gris, no claramente nulo" a "sin brechas sistemáticas" —
+una imprecisión de matiz que tampoco la primera auditoría había capturado.</li>
+</ul>
+<hr/>
+<p><strong>4. Correcciones post-auditoría (accuracy, A/B, one-pager)</strong></p>
+<blockquote>
+<p>"Empecemos hacer estas correcciones. Si vas a tocar slides, la 06 adiciona las metricas que
+revisamos como la accuracy y di porque al mostrar dicho numero no seria oportuno en este
+escecenario y que si, encaja perfcto en lo que esta probado y lo que no" (verbatim, con las
+erratas originales preservadas).</p>
+</blockquote>
+<ul>
+<li><strong>Skill:</strong> ninguna directamente — edición manual del HTML/CSS del deck y de los notebooks.</li>
+<li><strong>Sinergia con Plan_ejecucion.md:</strong> aplicó el gate de "cada afirmación con su prueba
+estadística al lado" a un hallazgo que la auditoría ya había calculado (accuracy peor que el
+baseline naive) pero que el deck no mostraba — pidiendo explícitamente justificar <em>por qué</em>
+mostrar ese número, no solo mostrarlo.</li>
+<li><strong>Qué funcionó:</strong> la adición encajó en el panel "no probado" ya existente, reforzando (no
+contradiciendo) el hallazgo de AUC≈0.49; la corrección del lenguaje de A/B ("asignación
+aleatoria" explícita en la oración principal) se aplicó consistente en notebook y slide.</li>
+<li><strong>Qué no:</strong> agregar el nuevo bullet de "Lead Quality sin validar" al one-pager rompió el
+límite estricto de 1 página — requirió recortar texto y ajustar márgenes CSS (nunca el
+tamaño de fuente) para volver a 1 página exacta.</li>
+</ul>
+<hr/>
+<p><strong>5. Depuración final y commits por fase (este mismo proceso)</strong></p>
+<blockquote>
+<p>"DEPURACIÓN FINAL Y COMMITS POR FASE — Proyecto Spot2 Lead Opportunity Score. El modelo ya
+está validado, one-pager y slides ya están listos. Esto es limpieza y consolidación, no
+análisis nuevo. Antes de borrar cualquier cosa, crea la rama ft/aam66477/DS_Spot2 desde la
+rama base actual (confírmame cuál es la base antes de crearla) y trabaja siempre sobre ahí.
+Regla general: una fase completada = un commit propio, atómico, Conventional Commits
+estricto..."</p>
+</blockquote>
+<ul>
+<li><strong>Skill:</strong> ninguna — orquestación de git y limpieza de archivos vía herramientas de sistema.</li>
+<li><strong>Sinergia con Plan_ejecucion.md:</strong> convirtió las fases del plan en una estructura de commits
+verificable uno a uno — cada commit de depuración cita su fase correspondiente, y el propio
+prompt exige mostrar <code>git status</code>/<code>diff --stat</code> y esperar confirmación antes de cada commit,
+aplicando "evidencia antes de decisión" al proceso de limpieza mismo, no solo al análisis.</li>
+<li><strong>Qué funcionó:</strong> el requisito de "verifica, no supongas" antes de borrar código de <code>src/</code>
+encontró huérfanos reales (<code>data_quality.py</code>, <code>chi2_independence</code>, <code>mann_whitney</code>,
+<code>add_source_note</code>) confirmados por grep, no asumidos; el mismo estándar en la consolidación
+de imágenes detectó una referencia rota (<code>reports/bitacora.md</code> citado en la slide de
+arquitectura, que habría quedado colgando tras archivar ese documento) antes de que se
+convirtiera en un entregable roto.</li>
+<li><strong>Qué no:</strong> N/A al momento de escribir este registro — el proceso de depuración seguía en
+curso.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=557f9039">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
