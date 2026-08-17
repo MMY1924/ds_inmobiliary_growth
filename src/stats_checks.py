@@ -54,26 +54,10 @@ def two_proportion_ztest(count1: int, nobs1: int, count2: int, nobs2: int) -> Te
     )
 
 
-def chi2_independence(table: np.ndarray) -> TestResult:
-    """Test de independencia chi-cuadrado sobre una tabla de contingencia (p.ej. sector x conversión)."""
-    chi2, p, dof, expected = stats.chi2_contingency(table)
-    return TestResult(
-        "chi2_independence", statistic=chi2, p_value=p,
-        n={"n": int(np.sum(table))},
-        extra={"dof": dof, "expected_min": float(expected.min())},
-    )
-
-
 def ks_two_sample(x: Sequence[float], y: Sequence[float]) -> TestResult:
     """KS de dos muestras: compara distribuciones numéricas sin asumir normalidad."""
     stat, p = stats.ks_2samp(x, y)
     return TestResult("ks_2samp", statistic=stat, p_value=p, n={"n1": len(x), "n2": len(y)})
-
-
-def mann_whitney(x: Sequence[float], y: Sequence[float]) -> TestResult:
-    """Mann-Whitney U: compara medianas/rangos de dos grupos no normales (precios, áreas)."""
-    stat, p = stats.mannwhitneyu(x, y, alternative="two-sided")
-    return TestResult("mannwhitneyu", statistic=stat, p_value=p, n={"n1": len(x), "n2": len(y)})
 
 
 def skew_test(x: Sequence[float]) -> TestResult:

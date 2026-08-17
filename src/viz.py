@@ -69,7 +69,3 @@ def hairline_grid(ax, axis="y"):
 def pct_formatter(ax, axis="y"):
     fmt = mticker.PercentFormatter(xmax=100, decimals=0)
     (ax.yaxis if axis == "y" else ax.xaxis).set_major_formatter(fmt)
-
-
-def add_source_note(fig, text, y=-0.02):
-    fig.text(0.01, y, text, fontsize=7.5, color=INK_MUTED, ha="left", va="top")
