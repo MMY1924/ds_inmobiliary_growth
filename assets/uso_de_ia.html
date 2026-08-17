@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Uso de IA — Lead Opportunity Score</title>
+<link rel="stylesheet" href="design-tokens.css">
+<style>
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-body);
+    color: var(--ink-body);
+    font-size: 8.4pt;
+    line-height: 1.32;
+  }
+  .page {
+    width: 215.9mm; min-height: 279.4mm;
+    padding: 10mm 15mm 8mm 15mm;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  .header-brand {
+    display: flex; align-items: center; gap: 10px;
+    background: #f3f5f7; border-bottom: 1pt solid var(--border-rule);
+    margin: -10mm -15mm 7px -15mm; padding: 6px 15mm;
+  }
+  .header-brand img.logo { height: 18px; width: auto; display: block; }
+  .header-brand .header-meta { margin-left: auto; font-size: 7.5pt; font-weight: 500; color: var(--ink-muted); }
+
+  h1 { font-size: 15pt; font-weight: 700; color: var(--ink-heading); margin: 2px 0 1px 0; letter-spacing: -0.2px; }
+  .subtitle { font-size: 8.5pt; color: var(--ink-subtitle); margin: 0 0 6px 0; }
+  h2 { font-size: 10pt; font-weight: 700; color: var(--ink-heading); margin: 7px 0 3px 0; border-top: 1pt solid var(--border-rule); padding-top: 5px; }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  p { margin: 0 0 4px 0; }
+  b { color: var(--ink-heading); }
+
+  .prompt-card { background: var(--problem-bg); border-left: 3pt solid var(--accent-blue); border-radius: 1mm; padding: 5px 8px; margin-bottom: 4px; }
+  .prompt-card .pnum { font-size: 7.6pt; font-weight: 700; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.3px; }
+  .prompt-card blockquote { margin: 2px 0 3px 0; font-style: italic; color: var(--ink-body); font-size: 8pt; line-height: 1.3; }
+  .meta-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 8pt; }
+  .meta-row .lbl { font-weight: 700; color: var(--ink-heading); }
+  .tag { display: inline-block; font-size: 7pt; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; padding: 1px 5px; border-radius: 2.5mm; background: var(--proj-tag-bg); color: var(--proj-tag-text); }
+  .tag.skill { background: var(--green-tag-bg); color: var(--green-tag-text); }
+
+  .two-col { display: flex; gap: 16px; }
+  .two-col > div { flex: 1; }
+
+  .closing { margin-top: 8px; padding-top: 6px; border-top: 1pt solid var(--border-rule); font-size: 8.5pt; }
+
+</style>
+</head>
+<body>
+<div class="page">
+<div class="header-brand">
+  <img class="logo" src="images/spot2-logo-header.png" alt="Spot2">
+  <span class="header-meta">Lead Opportunity Score — Uso de IA</span>
+</div>
+
+<h1>Uso de IA en el proyecto</h1>
+<p class="subtitle">Cómo dirigí y revisé a Claude Code durante el desarrollo — Álvaro Mejía</p>
+
+<h2>Qué agente usé y para qué</h2>
+<p>Usé <b>Claude Code</b> como agente único durante todo el proyecto, bajo una metodología que escribí antes de empezar (<b>CLAUDE.md</b> y <b>Plan_ejecucion.md</b>). Lo dirigí en las Fases 0-9 completas: inventario y validación de datos, EDA con pruebas estadísticas, definición del proxy de conversión, feature engineering, modelado, diseño de heurísticas de inventario, redacción de hallazgos y generación de los entregables ejecutivos. Además le encargué dos auditorías independientes — un agente sin el contexto de haber construido la solución — para revisar mi propio trabajo antes de darlo por terminado, y usé este mismo cierre de depuración final para dejar el repositorio listo para entrega.</p>
+
+<h2>Los 5 prompts de mayor impacto verificable</h2>
+<p style="font-size:8pt;color:var(--ink-muted);margin-bottom:6px;">Selecciono los 5 con mayor impacto real y verificable en una decisión o artefacto final — citados solo cuando pude verificar su texto exacto contra la transcripción de la sesión, no reconstruidos de memoria.</p>
+
+<div class="prompt-card">
+  <div class="pnum">1 · Fase 0 — inventario y confirmación antes de tocar datos</div>
+  <blockquote>"Antes de escribir o ejecutar nada: lee completo el proyecto (...) y haz un inventario de las tablas. Dame un resumen de máximo 10 líneas confirmando llaves de unión, orden de fases y la regla de 'ninguna decisión sin prueba estadística previa'. No empieces la Fase 0 hasta que yo confirme."</blockquote>
+  <div class="meta-row"><span class="tag skill">skill: data-scientist</span></div>
+  <p style="margin-top:4px;"><span class="lbl">Sinergia con el plan:</span> puse el gate transversal como condición de entrada antes de que existiera ningún hallazgo que proteger. <span class="lbl">Resultado:</span> aprobé el resumen sin correcciones ("Ok") — forzó lectura completa antes de asumir estructura no verificada.</p>
+</div>
+
+<div class="prompt-card">
+  <div class="pnum">2 · Construcción del deck ejecutivo (8 slides)</div>
+  <blockquote>"Vamos a construir las slides ejecutivas (8, 16:9) con la skill slides-pdf. Paso 0: localiza la bitácora de hallazgos; si no la encuentras en disco, dímelo y pídeme que la pegue — no construyas con datos supuestos. Si necesitas un visual que no puedas generar, detente y pídemelo."</blockquote>
+  <div class="meta-row"><span class="tag skill">skill: slides-pdf</span></div>
+  <p style="margin-top:4px;"><span class="lbl">Sinergia con el plan:</span> reprodujo el gate transversal a nivel de comunicación. <span class="lbl">Resultado:</span> el agente se detuvo dos veces en vez de fabricar (bitácora no estaba en disco, mapa de México sin geometría real); aprobé recuperarla del artifact publicado. El primer mapa tuvo etiquetas sobrepuestas — pedí una segunda iteración con numeración y leyenda aparte.</p>
+</div>
+
+<div class="prompt-card">
+  <div class="pnum">3 · Auditoría final adversarial, pre-entrega</div>
+  <blockquote>"Vamos a hacer la auditoría final previa a entrega, más profunda que la anterior. Actúa como auditor externo escéptico — el objetivo es encontrar huecos, no confirmar que todo está bien. Córrela en sesión nueva si es posible. No corrijas nada todavía, solo audita y reporta." (+ 6 secciones de alcance obligatorio)</blockquote>
+  <div class="meta-row"><span class="tag">sin skill — agente general-purpose fresco</span></div>
+  <p style="margin-top:4px;"><span class="lbl">Sinergia con el plan:</span> apliqué "ninguna decisión sin prueba" a meta-escala, auditando si mis propias validaciones sostenían su estándar bajo re-derivación independiente. <span class="lbl">Resultado:</span> encontró que <code>slides.pdf</code> no era reproducible por el pipeline documentado, y re-derivó de forma independiente la elección de Logistic Regression sobre LightGBM sin que cambiara la conclusión. También reveló que yo había redondeado un hallazgo de "zona gris" a "sin brechas sistemáticas" — lo corregí.</p>
+</div>
+
+<div class="prompt-card">
+  <div class="pnum">4 · Correcciones post-auditoría (accuracy, A/B, one-pager)</div>
+  <blockquote>"Empecemos hacer estas correcciones. Si vas a tocar slides, la 06 adiciona las metricas que revisamos como la accuracy y di porque al mostrar dicho numero no seria oportuno en este escecenario y que si, encaja perfcto en lo que esta probado y lo que no" (verbatim, erratas originales incluidas)</blockquote>
+  <div class="meta-row"><span class="tag">sin skill — edición manual de HTML/CSS y notebooks</span></div>
+  <p style="margin-top:4px;"><span class="lbl">Sinergia con el plan:</span> apliqué el gate de "cada afirmación con su prueba al lado" a un hallazgo que la auditoría ya había calculado pero el deck no mostraba. <span class="lbl">Resultado:</span> la adición reforzó el hallazgo de AUC≈0.49 ya existente. Agregar el bullet de "Lead Quality sin validar" rompió el límite de 1 página del one-pager — pedí recortar texto y ajustar márgenes, nunca reducir la fuente.</p>
+</div>
+
+<div class="prompt-card">
+  <div class="pnum">5 · Depuración final y commits por fase</div>
+  <blockquote>"Depuración final y commits por fase (...) una fase completada = un commit propio, Conventional Commits estricto (...) muéstrame git status y diff --stat y espera mi confirmación antes de cada commit — nunca encadenes commits sin pausa."</blockquote>
+  <div class="meta-row"><span class="tag">sin skill — orquestación de git y limpieza de archivos</span></div>
+  <p style="margin-top:4px;"><span class="lbl">Sinergia con el plan:</span> convertí las fases del plan en una estructura de commits verificable uno a uno. <span class="lbl">Resultado:</span> el requisito de "verifica, no supongas" antes de borrar código encontró huérfanos reales confirmados por grep (no asumidos) y una referencia rota a <code>bitacora.md</code> en una slide, antes de que se convirtiera en un entregable roto.</p>
+</div>
+
+
+</div>
+
+<div class="page">
+<div class="header-brand">
+  <img class="logo" src="images/spot2-logo-header.png" alt="Spot2">
+  <span class="header-meta">Lead Opportunity Score — Uso de IA</span>
+</div>
+
+<div class="two-col">
+<div>
+<h2 style="margin-top:2px;">Cómo las skills maximizaron al agente</h2>
+<p>Las tres skills que escribí (<b>data-scientist</b> para modelado/EDA, <b>one-pager-pdf</b> y <b>slides-pdf</b> para los entregables) le dieron al agente algo que un prompt suelto no habría dado: una estructura fija de verificación (checklist de watermark, páginas, jerga técnica) y un criterio de diseño reutilizable (<code>design-tokens.css</code>) que no tuve que repetir en cada iteración. Cada vez que pedí un ajuste, lo aplicó contra el mismo checklist en vez de improvisar un criterio nuevo.</p>
+
+<h2>Uso del agente como auditor</h2>
+<p>Además de construir la solución, usé al agente en un rol de auditoría independiente — sin el contexto de haber hecho el trabajo — para encontrar fugas de datos y debilidades que no eran evidentes a simple vista. Ese proceso encontró, y yo revisé y corregí, <b>5 fugas de datos</b> (L1-L5, detalladas en el notebook narrativo y en <code>reports/stats_validation_log.md</code> §O), entre ellas fugas temporales en el feature engineering y una imprecisión en cómo se documentaba el uso de IA. No repito el detalle técnico aquí porque ya vive en el notebook — esta sección documenta el rol del agente como auditor, no el hallazgo en sí.</p>
+</div>
+
+<div>
+<h2 style="margin-top:2px;">Cómo Plan_ejecucion.md le dio "razón de ser" al LLM</h2>
+<p><code>Plan_ejecucion.md</code> no fue solo un índice de tareas — fue la autoridad que usé para no dejar avanzar al agente sin evidencia. El gate transversal ("ninguna decisión sin prueba estadística inmediatamente antes") y el orden de dependencia entre fases (0→9) le impidieron saltarse un paso aunque yo se lo hubiera permitido en un mensaje suelto; en más de una ocasión el propio agente citó el plan para justificar por qué no podía avanzar sin cerrar el checkpoint anterior.</p>
+
+<h2>Práctica de control de calidad</h2>
+<p>Después de cada commit de esta etapa final de depuración, usé <code>/review</code> para auditar el commit antes de continuar al siguiente paso.</p>
+</div>
+</div>
+
+<div class="closing">
+<p><b>En síntesis: dirigí y aprobé bajo revisión cada resultado que el agente produjo — el criterio de negocio y la decisión final fueron siempre míos; el agente ejecutó, calculó y, cuando se lo pedí explícitamente, auditó su propio trabajo.</b></p>
+</div>
+</div>
+
+</body>
+</html>
