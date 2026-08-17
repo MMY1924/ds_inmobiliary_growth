@@ -66,28 +66,6 @@ def skew_test(x: Sequence[float]) -> TestResult:
     return TestResult("skewtest", statistic=stat, p_value=p, n={"n": len(x)}, extra={"skewness": float(stats.skew(x))})
 
 
-def bootstrap_ci(
-    data: Sequence[float],
-    statistic_fn: Callable[[np.ndarray], float] = np.mean,
-    n_boot: int = 5000,
-    alpha: float = 0.05,
-    seed: int = 42,
-) -> TestResult:
-    """CI por bootstrap percentil de cualquier estadístico (media, AUC, log-loss, etc.) sobre una sola muestra."""
-    rng = np.random.default_rng(seed)
-    data = np.asarray(data)
-    n = len(data)
-    boots = np.empty(n_boot)
-    for i in range(n_boot):
-        sample = data[rng.integers(0, n, n)]
-        boots[i] = statistic_fn(sample)
-    lo, hi = np.percentile(boots, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-    return TestResult(
-        "bootstrap_ci", statistic=float(statistic_fn(data)), ci=(float(lo), float(hi)),
-        n={"n": n, "n_boot": n_boot},
-    )
-
-
 def bootstrap_ci_paired_diff(
     y_true: Sequence[int],
     scores_a: Sequence[float],
