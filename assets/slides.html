@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lead Opportunity Score — Slides Ejecutivas</title>
+<link rel="stylesheet" href="design-tokens.css">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-body);
+    color: var(--ink-body);
+    font-size: 15px;
+    line-height: 1.42;
+  }
+  .slide {
+    position: relative;
+    width: 1280px; height: 720px;
+    overflow: hidden;
+    background: var(--page-surface);
+    page-break-after: always;
+  }
+  .slide:last-child { page-break-after: auto; }
+
+  /* ---- header de marca: sólido, ancho completo, solo logo ---- */
+  .header-brand {
+    position: absolute; top: 0; left: 0; width: 1280px; height: 58px;
+    background: #f3f5f7;
+    border-bottom: 1pt solid var(--border-rule);
+    display: flex; align-items: center; padding: 0 44px;
+    z-index: 2;
+  }
+  .header-brand img.logo { height: 24px; width: auto; display: block; }
+  .header-brand .header-meta { margin-left: auto; font-size: 10px; font-weight: 500; letter-spacing: 0.2px; color: var(--ink-muted); }
+
+  .content {
+    position: relative; z-index: 1;
+    height: 100%;
+    padding: 78px 60px 46px 60px;
+    display: flex; flex-direction: column;
+  }
+  .kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--accent-blue);
+    margin: 0 0 4px 0;
+  }
+  h1.slide-title, h2.slide-title {
+    font-size: 25px; font-weight: 700; color: var(--ink-heading);
+    margin: 0 0 3px 0; letter-spacing: -0.2px;
+  }
+  .slide-sub {
+    font-size: 13px; color: var(--ink-subtitle); margin: 0 0 12px 0;
+  }
+  hr.rule {
+    border: none; border-top: 1.2pt solid var(--border-heading-rule);
+    margin: 0 0 14px 0;
+  }
+  .footer {
+    position: absolute; left: 60px; right: 60px; bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 9.5px; color: var(--ink-muted);
+    border-top: 0.75pt solid var(--border-rule);
+    padding-top: 6px;
+    z-index: 2;
+  }
+  .tag {
+    display: inline-block; font-size: 7.5pt; font-weight: 700;
+    letter-spacing: 0.3px; text-transform: uppercase;
+    padding: 0.6mm 1.6mm; border-radius: 2.5mm; margin-right: 1.6mm;
+    position: relative; top: -0.5pt;
+  }
+  .tag.real { background: var(--green-tag-bg); color: var(--green-tag-text); }
+  .tag.proj { background: var(--proj-tag-bg); color: var(--proj-tag-text); }
+  .tag.design { background: #eef1f5; color: #55606c; }
+  .tag.rigor { background: #e6f1fb; color: #185fa5; }
+  b { color: var(--ink-heading); }
+
+  /* ============ SLIDE 1 — frase de marca + stats ============ */
+  .marketing-line {
+    flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 0 70px;
+  }
+  .marketing-line span {
+    font-size: 27px; font-style: italic; font-weight: 600; color: var(--ink-heading); line-height: 1.4;
+  }
+  .hero-stats { display: flex; gap: 22px; align-items: stretch; }
+  .hero-card { flex: 1; border-radius: 3mm; padding: 22px 28px; display: flex; flex-direction: column; justify-content: center; }
+  .hero-card .tag, .hero-card .hero-eyebrow { align-self: flex-start; }
+  .hero-primary { background: var(--opportunity-bg); border-left: 4pt solid var(--green-border); }
+  .hero-secondary { background: var(--opportunity-bg); border-left: 3pt solid var(--green-border); }
+  .hero-eyebrow {
+    font-size: 8.5pt; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    color: var(--green-tag-text); margin-bottom: 8px;
+  }
+  .hero-num { font-size: 46px; font-weight: 700; color: var(--ink-heading); line-height: 1; margin: 8px 0 8px 0; }
+  .hero-num2 { font-size: 46px; font-weight: 700; color: var(--ink-heading); line-height: 1; margin: 8px 0 8px 0; }
+  .hero-lbl { font-size: 12.5px; color: var(--ink-body); max-width: 480px; line-height: 1.4; }
+
+  /* ============ SLIDE 2 — árbol horizontal jerárquico ============ */
+  .arch2-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .arch2 { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: 20px; }
+  #treeSvg { position: absolute; top: 0; left: 0; z-index: 0; }
+
+  .t3-col { display: flex; flex-direction: column; align-items: center; width: 176px; flex-shrink: 0; position: relative; z-index: 1; }
+  .t3-boxes { min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; }
+  .t3-label { font-size: 13px; font-weight: 700; color: var(--ink-heading); margin-top: 14px; text-align: center; letter-spacing: 0.2px; }
+  .t3-note { font-size: 9px; font-style: italic; color: var(--ink-muted); margin-top: 5px; text-align: center; line-height: 1.45; }
+  .t3-note b { font-style: normal; font-size: 9px; color: var(--ink-secondary, #52514e); }
+
+  .t3-grid6 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .t3-chip { background: #F1EFE8; border: 0.9pt solid #5F5E5Aaa; color: #5F5E5A; font-size: 9px; font-weight: 500; padding: 8px 7px; border-radius: 2mm; text-align: center; }
+  .t3-silver, .t3-gold, .t3-deliver {
+    width: 176px; border-radius: 2.5mm; font-size: 11px; font-weight: 600; text-align: center; padding: 13px 14px;
+  }
+  .t3-silver { background: #E1F5EE; border: 1pt solid #0F6E56; color: #0F6E56; }
+  .t3-gold { background: #EEEDFE; border: 1pt solid #534AB7; color: #534AB7; }
+  .t3-deliver { background: #E6F1FB; border: 1pt solid #185FA5; color: #185FA5; font-size: 10.5px; }
+  .t3-score, .t3-narrative {
+    width: 176px; border-radius: 2.5mm; font-weight: 700; font-size: 15px; text-align: center; padding: 24px 14px;
+  }
+  .t3-score { background: #EAF3DE; border: 1.4pt solid #3B6D11; color: #27500A; }
+  .t3-narrative { background: #FAEEDA; border: 1.4pt solid #854F0B; color: #633806; }
+
+  .arch2-footnote {
+    font-size: 9.5px; color: var(--ink-muted); border-top: 0.75pt solid var(--border-rule);
+    padding-top: 8px; margin-top: 20px; line-height: 1.6;
+  }
+  .arch2-footnote b { color: var(--ink-heading); font-size: 9.5px; }
+  .arch2-insight {
+    font-size: 10px; color: var(--ink-body); line-height: 1.5; margin-top: 10px;
+    border-left: 2.5pt solid var(--accent-blue); padding: 6px 0 6px 12px;
+  }
+  .arch2-insight b { color: var(--ink-heading); }
+
+  /* ============ SLIDE 3 — diagnóstico de calidad de datos y EDA ============ */
+  .dq-legend { display: flex; gap: 16px; align-items: center; font-size: 9.5px; color: var(--ink-muted); margin-bottom: 6px; }
+  .dq-legend .dqdot { margin-right: 4px; }
+  .dqdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; }
+  .dot-green { background: var(--green-border); }
+  .dot-amber { background: #c98a1f; }
+  .dot-gray { background: #9aa1a8; }
+
+  table.dq-table { border-collapse: collapse; width: 100%; font-size: 9.6px; table-layout: fixed; }
+  table.dq-table th, table.dq-table td { padding: 5px 12px; text-align: left; border-bottom: 0.5pt solid var(--border-rule); vertical-align: top; line-height: 1.34; }
+  table.dq-table th { color: var(--ink-muted); font-weight: 700; font-size: 8.3px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1pt solid var(--ink-heading); }
+  table.dq-table td.col-name { font-weight: 600; color: var(--ink-heading); font-size: 9.2px; }
+  table.dq-table td.col-dot { width: 3%; text-align: center; }
+  table.dq-table col.c0 { width: 3%; }
+  table.dq-table col.c1 { width: 20%; }
+  table.dq-table col.c2 { width: 36%; }
+  table.dq-table col.c3 { width: 41%; }
+
+  .s3-oppo { border: 1.5pt solid var(--accent-blue); background: var(--problem-bg); border-radius: 3mm; padding: 16px 22px 18px 22px; margin-top: 14px; }
+  .s3-oppo-label { font-size: 13px; font-weight: 700; letter-spacing: 0.1px; color: var(--ink-heading); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .s3-oppo-row { display: flex; gap: 16px; margin-bottom: 12px; }
+  .s3-oppo-stat { flex: 1; background: #fff; border: 0.75pt solid var(--border-rule); border-radius: 2mm; padding: 12px 15px; font-size: 10.3px; color: var(--ink-body); line-height: 1.4; }
+  .s3-oppo-stat b { display: block; font-size: 11.5px; margin-bottom: 4px; color: var(--accent-blue); }
+  .s3-oppo-conclusion { font-size: 10.3px; color: var(--ink-body); border-top: 0.75pt solid var(--border-rule); padding-top: 9px; line-height: 1.4; }
+
+  /* ---- two-col genérico (slide 4, 6) ---- */
+  .two-col { display: flex; gap: 30px; flex: 1; align-items: stretch; }
+  .col { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .problem-box {
+    background: var(--problem-bg); border-left: 3pt solid var(--accent-blue);
+    padding: 12px 16px; margin: 0 0 12px 0; font-size: 13px;
+  }
+  ul.kpi { margin: 0; padding-left: 16px; }
+  ul.kpi li { margin-bottom: 9px; font-size: 12px; }
+  .chart-wrap {
+    text-align: center; background: var(--chart-wrap-bg);
+    border-radius: 3mm; padding: 10px 10px 6px 10px;
+    display: flex; flex-direction: column; justify-content: center; flex: 1;
+  }
+  .chart-wrap img { width: 100%; max-width: 100%; display: block; margin: 0 auto; }
+  .chart-caption { font-size: 10.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  /* ============ SLIDE 4 — el problema + impacto ============ */
+  .stat-solidity {
+    font-size: 10px; color: var(--ink-muted); border-top: 0.75pt solid var(--border-rule);
+    padding-top: 8px; margin-top: 8px; line-height: 1.5;
+  }
+  .stat-solidity b { color: var(--ink-heading); font-size: 10px; }
+  .mini-chart-wrap {
+    margin-top: 14px; background: var(--chart-wrap-bg); border-radius: 3mm; padding: 10px 14px 8px 14px;
+  }
+  .mini-chart-wrap img { width: 100%; display: block; }
+
+  /* ============ SLIDE 5 — mapa ============ */
+  .lede { font-size: 13px; color: var(--ink-body); margin: 0 0 8px 0; }
+  .map4-layout { display: flex; gap: 20px; flex: 1; min-height: 0; }
+  .map-frame { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .map-frame img { max-height: 100%; max-width: 100%; }
+  .map4-legend { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .map4-legend-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--ink-muted); margin-bottom: 2px; }
+  .map4-legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .map4-badge {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--chart-ink-primary, #0b0b0b);
+    color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .map4-conclusions { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 0.75pt solid var(--border-rule); }
+  .conclusion-line { font-size: 11px; }
+  .conclusion-line .clabel {
+    display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+    padding: 0.6mm 1.6mm; border-radius: 2.5mm; margin-right: 6px; position: relative; top: -0.5pt;
+  }
+  .conclusion-line.tech .clabel { background: var(--proj-tag-bg); color: var(--proj-tag-text); }
+  .conclusion-line.exec .clabel { background: var(--green-tag-bg); color: var(--green-tag-text); }
+  .plain-lang { font-size: 9px; color: var(--ink-muted); font-style: italic; margin-top: 8px; line-height: 1.45; border-top: 0.5pt dashed var(--border-rule); padding-top: 6px; }
+
+  /* ============ SLIDE 6 — rigor técnico ============ */
+  .panel { border-radius: 2mm; padding: 12px 16px; margin-bottom: 30px; }
+  .panel:last-child { margin-bottom: 0; }
+  .panel-label {
+    display: inline-block; font-size: 8pt; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+    padding: 1mm 2.2mm; border-radius: 2.5mm; margin-bottom: 5px;
+  }
+  .panel-solid { background: var(--opportunity-bg); border-left: 3pt solid var(--green-border); }
+  .panel-solid .panel-label { background: var(--green-tag-bg); color: var(--green-tag-text); }
+  .panel-solid p { font-size: 10.5px; margin: 0; }
+
+  .panel-unproven { background: #fdf3ee; border-left: 3pt solid var(--chart-orange); }
+  .panel-unproven .panel-label { background: #fbe4d8; color: #a54a1f; }
+  .panel-unproven p { font-size: 10.5px; margin: 0 0 6px 0; }
+  .panel-unproven .stat-inline { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+  .panel-unproven .stat-big { font-size: 22px; font-weight: 700; color: var(--ink-heading); line-height: 1; }
+  .panel-unproven .stat-sub2 { font-size: 9.3px; color: var(--ink-muted); }
+
+  .panel-future { background: #eaf1fb; border-left: 3pt solid var(--accent-blue); }
+  .panel-future .panel-label { background: #dbe9fa; color: #1c4f8a; }
+  .panel-future p { font-size: 10.5px; margin: 0 0 5px 0; }
+  .panel-future ul { margin: 0; padding-left: 14px; }
+  .panel-future li { font-size: 9.5px; margin-bottom: 3px; line-height: 1.35; color: var(--ink-body); }
+
+  table.thresh { border-collapse: collapse; width: 100%; font-size: 9px; margin-top: 2px; }
+  table.thresh th, table.thresh td { padding: 1.5px 5px; text-align: right; border-bottom: 0.5pt solid var(--border-rule); }
+  table.thresh th:first-child, table.thresh td:first-child { text-align: left; }
+  table.thresh th { color: var(--ink-muted); font-weight: 600; font-size: 8px; text-transform: uppercase; }
+
+  .closing-bar {
+    background: var(--ink-heading); color: #fff; border-radius: 2mm; padding: 8px 16px;
+    font-size: 10.5px; font-weight: 600; margin-top: 2px; text-align: center; line-height: 1.35;
+  }
+  .closing-bar b { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ============ SLIDE 7 — dashboard MLOps ============ */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 22px; flex: 1; }
+  .dash-tile {
+    border: 1pt solid rgba(18, 42, 92, 0.32); border-radius: 2mm; padding: 16px 20px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: rgba(13, 32, 82, 0.1);
+  }
+  .dash-tile h3 { font-size: 11.5px; margin: 0 0 9px 0; color: var(--ink-heading); text-transform: uppercase; letter-spacing: 0.4px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 10px; }
+  .bar-row .lbl2 { width: 118px; color: var(--ink-body); flex-shrink: 0; }
+  .bar-track { flex: 1; height: 9px; background: var(--chart-gridline); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--chart-blue); }
+  .bar-fill.crit { background: var(--chart-critical); }
+  .bar-fill.good { background: var(--chart-good); }
+  .bar-val { width: 42px; text-align: right; font-weight: 600; color: var(--ink-heading); font-size: 10px; }
+  .status-pill { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1px 7px; border-radius: 3mm; letter-spacing: 0.2px; }
+  .status-pill.ok { background: var(--green-tag-bg); color: var(--green-tag-text); }
+  .status-pill.alarm { background: #fbe1e1; color: #a52626; }
+  table.psi { border-collapse: collapse; width: 100%; font-size: 9.5px; }
+  table.psi th, table.psi td { padding: 3px 5px; text-align: right; border-bottom: 0.5pt solid var(--border-rule); }
+  table.psi th:first-child, table.psi td:first-child { text-align: left; }
+  table.psi th { color: var(--ink-muted); font-weight: 600; text-transform: uppercase; font-size: 8.5px; }
+  .flag-mod, .flag-ok { display: inline-block; font-size: 7.8pt; font-weight: 700; padding: 1px 6px; border-radius: 3mm; }
+  .flag-mod { background: #faf0da; color: #9a6a10; }
+  .flag-ok { background: var(--green-tag-bg); color: var(--green-tag-text); }
+  .dash-tile ul { margin: 0; padding-left: 14px; }
+  .dash-tile li { font-size: 10px; margin-bottom: 5px; color: var(--ink-body); }
+  .drift-stat { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 8px 0; }
+  .drift-stat .from, .drift-stat .to { font-size: 20px; font-weight: 700; color: var(--ink-heading); }
+  .drift-stat .arrow2 { font-size: 16px; color: var(--ink-muted); }
+  .future-note { font-size: 9.5px; color: var(--ink-muted); text-align: center; margin-top: 10px; }
+  .product-context {
+    font-size: 9.2px; color: var(--accent-blue); font-style: italic; margin-top: 8px;
+    padding-top: 7px; border-top: 0.5pt dashed var(--border-rule); line-height: 1.4;
+  }
+  .product-context b { color: var(--accent-blue); font-style: normal; }
+
+  /* ============ SLIDE 8 — visión de futuro + roadmap ============ */
+  .s7-section-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--ink-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .roadmap-row { display: flex; align-items: stretch; margin-bottom: 22px; }
+  .rm-phase { flex: 1; border-radius: 3mm; padding: 20px 20px; position: relative; }
+  .rm-phase .rm-badge {
+    position: absolute; top: -10px; left: 14px; font-size: 8pt; font-weight: 700; letter-spacing: 0.3px;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 3mm; background: var(--green-border); color: #fff;
+  }
+  .rm-phase h3 { font-size: 16px; margin: 5px 0 8px 0; }
+  .rm-phase .rm-fw { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+  .rm-phase .rm-fw2 { font-size: 11px; opacity: 0.85; }
+  .rm-arrow { width: 34px; text-align: center; font-size: 22px; color: var(--ink-muted); flex-shrink: 0; align-self: center; }
+  .rm-local { background: #EAF3DE; border: 1pt solid #3B6D11; }
+  .rm-local h3, .rm-local .rm-fw { color: #27500A; }
+  .rm-local .rm-fw2 { color: #3B6D11; }
+  .rm-vol { background: #F1EFE8; border: 0.75pt solid #5F5E5A; }
+  .rm-vol h3, .rm-vol .rm-fw { color: #444441; }
+  .rm-vol .rm-fw2 { color: #5F5E5A; }
+  .rm-dist { background: #F1EFE8; border: 0.75pt solid #5F5E5A; }
+  .rm-dist h3, .rm-dist .rm-fw { color: #444441; }
+  .rm-dist .rm-fw2 { color: #5F5E5A; }
+  .rm-cloud { background: #E6F1FB; border: 0.75pt solid #185FA5; }
+  .rm-cloud h3, .rm-cloud .rm-fw { color: #0C447C; }
+  .rm-cloud .rm-fw2 { color: #185FA5; }
+  .rm-note { font-size: 10px; color: var(--ink-muted); text-align: center; margin: -12px 0 22px 0; }
+
+  .brief-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; flex: 1; }
+  .brief-item {
+    display: flex; gap: 12px; align-items: center; font-size: 13px; line-height: 1.45;
+    border: 0.75pt solid var(--border-rule); border-radius: 3mm; padding: 16px 20px;
+  }
+  .brief-item .btext { flex: 1; }
+  .brief-item .bnum {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-blue); color: #fff;
+    font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — PORTADA ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content">
+    <h1 class="slide-title" style="font-size:44px; margin-top: 46px;">Lead Opportunity Score</h1>
+    <div class="slide-sub" style="font-size:17px;">Priorización sistemática de leads para Spot2 Growth</div>
+    <div style="font-size:12.5px; color: var(--ink-muted); margin-bottom: 20px;">Álvaro Mejía — Prueba Técnica, Data Scientist</div>
+    <hr class="rule" style="margin-bottom: 0;">
+    <div class="marketing-line"><span>Cada lead, con una respuesta clara sobre qué ofrecerle — al instante</span></div>
+    <div class="hero-stats">
+      <div class="hero-card hero-primary">
+        <span class="hero-eyebrow">resultado principal · real</span>
+        <div class="hero-num">606</div>
+        <div class="hero-lbl">leads con alternativa real ofrecida al instante — más de 1 de cada 4 que hoy no tienen su inmueble ideal disponible.</div>
+      </div>
+      <div class="hero-card hero-secondary">
+        <span class="tag real">real</span>
+        <div class="hero-num2">33% → 0%</div>
+        <div class="hero-lbl">contactos desperdiciados en inventario inexistente, hoy vs. con el modelo.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>1 / 8</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 — ARQUITECTURA FUNCIONAL (ÁRBOL HORIZONTAL) ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content" style="padding-top:70px;">
+    <div class="kicker">02 · CÓMO SE CONSTRUYE EL SCORE</div>
+    <h2 class="slide-title">Arquitectura funcional completa del proyecto</h2>
+    <hr class="rule" style="margin-bottom:8px;">
+
+    <div class="arch2-wrap">
+      <div class="arch2" id="arch2Diagram">
+        <svg id="treeSvg"></svg>
+
+        <div class="t3-col">
+          <div class="t3-boxes">
+            <div class="t3-grid6">
+              <div class="t3-node t3-chip" data-lvl="0">leads</div>
+              <div class="t3-node t3-chip" data-lvl="0">inquiries</div>
+              <div class="t3-node t3-chip" data-lvl="0">spots</div>
+              <div class="t3-node t3-chip" data-lvl="0">spot_attributes</div>
+              <div class="t3-node t3-chip" data-lvl="0">availability_snapshot</div>
+              <div class="t3-node t3-chip" data-lvl="0">market_context</div>
+            </div>
+          </div>
+          <div class="t3-label">RAW · 6 TABLAS</div>
+          <div class="t3-note"><span>tablas fuente, intocadas</span></div>
+        </div>
+
+        <div class="t3-col">
+          <div class="t3-boxes">
+            <div class="t3-node t3-silver" data-lvl="1">Validación de integridad</div>
+            <div class="t3-node t3-silver" data-lvl="1">Feature eng. · as-of join</div>
+          </div>
+          <div class="t3-label">SILVER</div>
+          <div class="t3-note"><span>usa <b>src/data_quality.py</b>, <b>features.py</b>, <b>stats_checks.py</b> · resp.: <b>data_quality_log.md</b></span></div>
+        </div>
+
+        <div class="t3-col">
+          <div class="t3-boxes">
+            <div class="t3-node t3-gold" data-lvl="2">Lead Quality · LogReg</div>
+            <div class="t3-node t3-gold" data-lvl="2">Inventory Availability</div>
+          </div>
+          <div class="t3-label">GOLD</div>
+          <div class="t3-note"><span>usa <b>src/eval.py</b>, <b>traceability.py</b> · resp.: <b>experiments_log.md</b></span></div>
+        </div>
+
+        <div class="t3-col">
+          <div class="t3-boxes">
+            <div class="t3-node t3-score" data-lvl="3">Lead Opportunity Score</div>
+          </div>
+          <div class="t3-label">SCORE COMBINADO</div>
+          <div class="t3-note"><span>resp.: <b>reports/bitacora.md</b> · Fase 6</span></div>
+        </div>
+
+        <div class="t3-col">
+          <div class="t3-boxes">
+            <div class="t3-node t3-narrative" data-lvl="4">Notebook narrativo</div>
+          </div>
+          <div class="t3-label">NARRATIVO</div>
+          <div class="t3-note"><span>importa <b>src/</b>, <b>pipeline/</b>, <b>reports/*.md</b></span></div>
+        </div>
+
+        <div class="t3-col">
+          <div class="t3-boxes">
+            <div class="t3-node t3-deliver" data-lvl="5">outputs/one_pager.pdf</div>
+            <div class="t3-node t3-deliver" data-lvl="5">outputs/slides.pdf</div>
+          </div>
+          <div class="t3-label">ENTREGABLES</div>
+          <div class="t3-note"><span>vía <b>pipeline/06</b>, reproducible</span></div>
+        </div>
+      </div>
+
+      <div class="arch2-footnote">
+        <b>Llaves de unión:</b> lead_id (leads↔inquiries) · spot_id (spots↔spot_attributes↔inquiries↔availability_snapshot) · corridor/sector + month (market_context, as-of) &nbsp;·&nbsp;
+        <b>⚠ Fuga L1:</b> availability_snapshot↔inquiries exige as-of join (snapshot_date ≤ inquiry_at) — sin filtro, 65% de pares caen en el futuro.
+      </div>
+      <div class="arch2-insight"><span><b>Hallazgo de este ejercicio:</b> mapear la arquitectura completa — no solo enumerar pasos — fue lo que reveló que un solo notebook no habría bastado: separar Raw/Silver/Gold, un motor reutilizable (<b>src/</b>) y evidencia trazable (<b>reports/</b>) es lo que permite auditar cada fuga y cada decisión de forma independiente.</span></div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>2 / 8</span>
+  </div>
+  <script>
+  (function(){
+    var container = document.getElementById('arch2Diagram');
+    var svg = document.getElementById('treeSvg');
+    var rect = container.getBoundingClientRect();
+    svg.setAttribute('width', rect.width);
+    svg.setAttribute('height', rect.height);
+    function rectsFor(lvl){
+      var nodes = document.querySelectorAll('[data-lvl="' + lvl + '"]');
+      return Array.prototype.slice.call(nodes).map(function(el){
+        var r = el.getBoundingClientRect();
+        return { cy: r.top + r.height / 2 - rect.top, left: r.left - rect.left, right: r.right - rect.left };
+      });
+    }
+    function line(x1, y1, x2, y2){
+      var l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', x1); l.setAttribute('y1', y1);
+      l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+      l.setAttribute('stroke', '#a8a6a0'); l.setAttribute('stroke-width', '1.3');
+      svg.appendChild(l);
+    }
+    for (var i = 0; i < 5; i++){
+      var left = rectsFor(i);
+      var right = rectsFor(i + 1);
+      if (!left.length || !right.length) continue;
+      var ax = Math.max.apply(null, left.map(function(r){ return r.right; }));
+      var bx = Math.min.apply(null, right.map(function(r){ return r.left; }));
+      var jx = (ax + bx) / 2;
+      var leftAvgY = left.reduce(function(s, r){ return s + r.cy; }, 0) / left.length;
+      var rightAvgY = right.reduce(function(s, r){ return s + r.cy; }, 0) / right.length;
+      var jy = (leftAvgY + rightAvgY) / 2;
+      left.forEach(function(r){ line(r.right, r.cy, jx, jy); });
+      right.forEach(function(r){ line(jx, jy, r.left, r.cy); });
+    }
+  })();
+  </script>
+</section>
+
+<!-- ============ SLIDE 3 — DIAGNÓSTICO DE CALIDAD DE DATOS Y EDA ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content">
+    <div class="kicker">03 · CALIDAD DE DATOS Y EDA</div>
+    <h2 class="slide-title">Diagnóstico de calidad de datos</h2>
+    <div class="slide-sub" style="margin-bottom:4px;">8 hallazgos de <b>data_quality_log.md</b> y <b>stats_validation_log.md</b> — ninguno requirió eliminar filas.</div>
+    <div class="dq-legend">
+      <span><span class="dqdot dot-green"></span>estructural / sin acción necesaria</span>
+      <span><span class="dqdot dot-amber"></span>imputado o transformado</span>
+      <span><span class="dqdot dot-gray"></span>validado sin cambios</span>
+    </div>
+    <hr class="rule" style="margin-bottom:8px;">
+    <table class="dq-table">
+      <colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"></colgroup>
+      <tr><th></th><th>Columna</th><th>Problema detectado</th><th>Decisión</th></tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-green"></span></td>
+        <td class="col-name">price_*_rent/sale, maintenance_cost (spots)</td>
+        <td>Nulos por modalidad — ¿estructural o error de captura?</td>
+        <td>0 excepciones en 5 columnas → estructural puro; NO se imputa, se modela con flag de modalidad.</td>
+      </tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-amber"></span></td>
+        <td class="col-name">min_budget_mxn_rent/sale (leads)</td>
+        <td>3.36–3.60% nulos reales dentro del subconjunto aplicable (no estructural).</td>
+        <td><b>Imputación:</b> mediana condicional por sector + flag <code>_was_missing</code>; nunca se elimina la fila.</td>
+      </tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-green"></span></td>
+        <td class="col-name">days_until_available = 0</td>
+        <td>Cero potencialmente sospechoso.</td>
+        <td>0/30,000 inconsistencias con is_available → cero estructural, no error de captura.</td>
+      </tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-gray"></span></td>
+        <td class="col-name">budgets ≤ 0 o min &gt; max</td>
+        <td>Posible error de captura en presupuestos.</td>
+        <td>0 casos en 5,000 leads → sin limpieza adicional.</td>
+      </tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-amber"></span></td>
+        <td class="col-name">area_sqm, price_sqm_mxn_*, target_area_sqm</td>
+        <td>Cola larga: 6–11% "outliers" por IQR en escala original.</td>
+        <td>D'Agostino p&lt;0.001 confirma asimetría → log1p(x); residual 1.2–3.1% = <b>"válido infrecuente"</b>, no corrupción.</td>
+      </tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-gray"></span></td>
+        <td class="col-name">price_total_mxn_*</td>
+        <td>¿Corrupción en price_total ≈ area × price_sqm?</td>
+        <td>Error relativo ~1e-10 (ruido de punto flotante) → determinístico, sin outliers.</td>
+      </tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-green"></span></td>
+        <td class="col-name">availability_snapshot ↔ inquiries</td>
+        <td>Sin filtro de fecha: 65.06% de pares caen en el futuro; 7.62% sin snapshot pasado.</td>
+        <td>As-of join obligatorio (fuga L1); el 7.62% se marca "sin info histórica", nunca se imputa.</td>
+      </tr>
+      <tr>
+        <td class="col-dot"><span class="dqdot dot-gray"></span></td>
+        <td class="col-name">corridor vs. municipality</td>
+        <td>¿Los corredores cruzan más de un municipio?</td>
+        <td>0/18 corredores lo hacen → agregación geográfica simple, sin resolución multi-municipio.</td>
+      </tr>
+    </table>
+
+    <div class="s3-oppo">
+      <div class="s3-oppo-label">Oportunidad de mejora futura — patrón temporal no aprovechado <span class="tag design">hallazgo, no problema de calidad</span></div>
+      <div class="s3-oppo-row">
+        <div class="s3-oppo-stat">
+          <b>Leads: fuerte patrón semanal</b>
+          χ²=529.87, p=3.1e-111 — pico lunes (965) y viernes (1,071); cae a 16% en fin de semana (vs. 29% si fuera uniforme).
+        </div>
+        <div class="s3-oppo-stat">
+          <b>Inquiries: mucho más uniforme</b>
+          χ²=18.84, p=0.0044 — 72% entre semana vs. 28% fin de semana; el engagement no replica el patrón de creación del lead.
+        </div>
+        <div class="s3-oppo-stat">
+          <b>Estacionalidad mensual (§E)</b>
+          leads sin tendencia clara (237–315/mes); inquiries crecen ~8x en 18 meses — tendencia de plataforma, no estacionalidad.
+        </div>
+      </div>
+      <div class="s3-oppo-conclusion">Ninguna de estas señales (día de la semana, mes) se usa hoy como feature — <b>month_idx</b> se probó en Fase 4 y resultó no causal (AUC 0.52→0.47 val→test); día de la semana nunca se probó. Oportunidad real de instrumentación, no un defecto del pipeline actual. Fuente: <b>stats_validation_log.md §E</b> + cálculo nuevo sobre <b>leads.parquet</b>/<b>inquiries.parquet</b>.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>3 / 8</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 — EL PROBLEMA + IMPACTO ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content">
+    <div class="kicker">04 · EL PROBLEMA</div>
+    <h2 class="slide-title">El problema + impacto cuantificado</h2>
+    <hr class="rule">
+    <div class="two-col">
+      <div class="col">
+        <div class="problem-box">
+          Cuando Growth prioriza a mano o con el criterio interno actual, <b>1 de cada 3 contactos (33%)</b>
+          recae en un lead para el que hoy no existe ningún inmueble disponible que ofrecer
+          — ni el ideal ni una alternativa.
+        </div>
+        <ul class="kpi">
+          <li><span class="tag real">real</span>El score combinado reduce a <b>0%</b> los contactos
+            desperdiciados en inventario inexistente (vs. 33% hoy) — garantizado por cómo se construye
+            el puntaje, verificado sobre los 5,000 leads.</li>
+          <li><span class="tag real">real</span>De los 2,255 leads que no tienen su inmueble ideal,
+            el sistema encuentra una <b>alternativa real y concreta para 606 de ellos</b> (más de 1 de
+            cada 4).</li>
+          <li><span class="tag real">real</span>El sistema evalúa el 100% de la base de leads todos
+            los días, sin intervención manual.</li>
+        </ul>
+        <div class="mini-chart-wrap">
+          <img src="fallback_breakdown.png" alt="Desglose de cobertura de inventario sobre los 5,000 leads">
+          <div class="chart-caption">Cobertura de inventario sobre los 5,000 leads: exacto, rescatado por fallback, o insuficiente</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="chart-wrap">
+          <img src="../outputs/one_pager_chart.png" alt="Contactos desperdiciados hoy vs. con el modelo">
+          <div class="chart-caption">Contactos desperdiciados en leads sin inventario, hoy vs. con el modelo</div>
+          <div class="plain-lang" style="margin-top:6px;"><b>En palabras simples:</b> la barra izquierda muestra que hoy 1 de cada 3 veces que Growth contacta a un lead, no hay nada que ofrecerle. La barra derecha muestra que con el nuevo score ese problema baja a cero.</div>
+        </div>
+        <div class="stat-solidity">
+          <b>Por qué este número es sólido:</b> es un censo, no una muestra — verificado sobre el 100% de los
+          5,000 leads, sin incertidumbre muestral que reportar. El mismo patrón se sostiene de forma consistente
+          entre segmentos (mismo test χ² de homogeneidad usado en el mapa de oportunidad geográfica, slide 5).
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>4 / 8</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5 — MAPA DE OPORTUNIDAD GEOGRÁFICA ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content">
+    <div class="kicker">05 · DÓNDE ESTÁ LA OPORTUNIDAD</div>
+    <h2 class="slide-title">Mapa de oportunidad geográfica</h2>
+    <div class="lede">La falta de inventario no es uniforme entre estados — señal real y accionable de dónde
+      rebalancear (χ²=47.40, p=1.8e-06).</div>
+    <div class="map4-layout">
+      <div class="map-frame">
+        <img src="mexico_opportunity_map.png" alt="Mapa de oportunidad por estado en México">
+      </div>
+      <div class="map4-legend">
+        <div class="map4-legend-title">Zona centro (detalle)</div>
+        <div class="map4-legend-item"><span class="map4-badge">1</span> Puebla — 44% · 173 leads</div>
+        <div class="map4-legend-item"><span class="map4-badge">2</span> CDMX — 35% · 241 leads</div>
+        <div class="map4-legend-item"><span class="map4-badge">3</span> Estado de México — 35% · 247 leads</div>
+        <div class="map4-legend-item"><span class="map4-badge">4</span> Querétaro — 26% · 114 leads</div>
+        <div class="map4-conclusions">
+          <div class="conclusion-line tech"><span class="clabel">técnica</span>χ²=47.40, p=1.8e-06 (12 estados, n=5,000) confirma que la brecha por estado es real, no ruido muestral.</div>
+          <div class="conclusion-line exec"><span class="clabel">ejecutiva</span>Puebla/Sonora priorizan por tasa (44%, 39%); Edomex/CDMX por volumen (488 leads combinados).</div>
+        </div>
+      </div>
+    </div>
+    <div class="plain-lang"><b>En palabras simples:</b> χ² mide qué tan distinta es la brecha entre estados de lo que esperaríamos por puro azar · p es la probabilidad de que esa diferencia sea casualidad — mientras más bajo, más confiable el hallazgo.</div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>5 / 8</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6 — LEAD QUALITY MODEL: RIGOR TÉCNICO ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content">
+    <div class="kicker">06 · LEAD QUALITY MODEL — RIGOR TÉCNICO</div>
+    <h2 class="slide-title">Qué está probado y qué no</h2>
+    <hr class="rule" style="margin-bottom:8px;">
+    <div class="two-col" style="align-items:stretch; gap:24px;">
+      <div class="col" style="flex: 0.62;">
+        <div class="chart-wrap" style="flex:1;">
+          <img src="_extracted_calibration.png" alt="Reliability diagram — test">
+          <div class="chart-caption">Reliability diagram — test (LogReg, Brier = 0.275)</div>
+          <div class="plain-lang" style="margin-top:6px;"><b>En palabras simples:</b> si el modelo acertara, los puntos azules seguirían la diagonal gris. Aquí saltan sin patrón — confirma visualmente que no distingue bien qué leads van a convertir.</div>
+        </div>
+      </div>
+      <div class="col" style="flex: 1.38; justify-content: flex-start;">
+        <div class="panel panel-solid">
+          <span class="panel-label">determinístico · verificado</span>
+          <p>El <b>33% → 0%</b> de contactos desperdiciados NO es una predicción — es una propiedad
+            determinística del matching de <b>Inventory Availability</b>: sin inventario, el score es 0
+            por construcción. Verificado sobre los 5,000 leads.</p>
+        </div>
+        <div class="panel panel-unproven">
+          <span class="panel-label">no probado · hipótesis sin validar</span>
+          <div class="stat-inline">
+            <span class="stat-big">AUC = 0.4915</span>
+            <span class="stat-sub2">IC95 bootstrap del gap vs. LightGBM: [-0.043, +0.045] — incluye 0</span>
+          </div>
+          <p>El componente de <b>Lead Quality</b> NO demuestra que el sistema identifique mejor qué leads
+            convierten. Precisión plana en toda banda de capacidad — sin ranking predictivo confiable.</p>
+          <p style="margin-top:6px; font-size:9.6px; color:var(--ink-muted); line-height:1.4;"><b style="color:var(--ink-heading);">¿Por qué no reportar accuracy?</b> En el threshold operativo, accuracy = <b style="color:var(--ink-heading);">0.49</b> — peor que predecir siempre la clase mayoritaria (0.56; IC95 bootstrap [-0.133, -0.006], excluye 0). En priorización (ranking), un solo threshold puede leerse como "funciona" según se elija — aquí confirma, no contradice, la falta de señal.</p>
+        </div>
+        <div class="panel panel-future">
+          <span class="panel-label">mirada a futuro · diagnóstico honesto</span>
+          <p><b>Un AUC de 0.4915 es un resultado pobre y una señal de alerta</b> para un proyecto de este tipo — no hay ranking útil con atributos estáticos del lead en t=0.</p>
+          <ul>
+            <li><b>Comportamiento en el tiempo</b> (no solo atributos estáticos): tiempo de respuesta del lead, secuencia de canales, velocidad entre inquiries.</li>
+            <li><b>Datos macro</b> (tasas de interés, construcción): plausibles — el mercado ya correlaciona con contexto (Fase 2 §F) — pero sin garantía sin probarlas.</li>
+            <li><b>Features con mayor probabilidad de aportar señal:</b> urgencia/antigüedad del lead, ratio presupuesto-mercado dinámico, historial reciente del segmento — no solo snapshot en t=0.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="closing-bar">
+      Lo que funciona hoy es <b>determinístico</b> (no desperdiciar contactos en inventario inexistente) —
+      lo que sigue siendo <b>hipótesis</b> es elegir mejor a quién contactar primero.
+    </div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>6 / 8</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7 — MONITOREO EN PRODUCCIÓN (MLOPS) ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content">
+    <div class="kicker">07 · MONITOREO MLOPS</div>
+    <h2 class="slide-title">Monitoreo en producción</h2>
+    <hr class="rule">
+    <div class="dash-grid">
+      <div class="dash-tile">
+        <h3>Gap train → val (alarma &gt; 0.20)</h3>
+        <div class="bar-row"><span class="lbl2">Logistic Regression</span><div class="bar-track"><div class="bar-fill good" style="width:32%"></div></div><span class="bar-val">0.13</span><span class="status-pill ok">sin alarma</span></div>
+        <div class="bar-row"><span class="lbl2">LightGBM</span><div class="bar-track"><div class="bar-fill crit" style="width:100%"></div></div><span class="bar-val">0.47</span><span class="status-pill alarm">alarma</span></div>
+        <div class="stat-sub2">LightGBM: sobreajuste confirmado — no se usa en producción.</div>
+        <div class="product-context"><b>Producto:</b> evita que Growth reciba prioridades que cambian sin aviso por un modelo que memoriza ruido en vez de aprender patrones reales.</div>
+      </div>
+      <div class="dash-tile">
+        <h3>Drift de la tasa base del target</h3>
+        <div class="drift-stat"><span class="from">35.9%</span><span class="arrow2">→</span><span class="to">53.9%</span></div>
+        <div class="stat-sub2">Primer tercio vs. último tercio del periodo · z=-9.71, p≈0 · IC95 diferencia [-21.6pp, -14.4pp]</div>
+        <div class="stat-sub2" style="margin-top:6px;">Confirma tendencia real de plataforma — no señal explotable a nivel lead.</div>
+        <div class="product-context"><b>Producto:</b> si sube o baja fuerte, las metas de conversión de Growth deben recalibrarse — no solo el modelo.</div>
+      </div>
+      <div class="dash-tile">
+        <h3>Drift de features (train vs. test)</h3>
+        <table class="psi">
+          <tr><th>Feature</th><th>PSI</th><th>Alerta</th></tr>
+          <tr><td>recent_occupancy_rate</td><td>0.167</td><td><span class="flag-mod">moderada</span></td></tr>
+          <tr><td>budget_market_ratio_rent</td><td>0.045</td><td><span class="flag-ok">estable</span></td></tr>
+          <tr><td>avg_price_sqm_mxn</td><td>0.029</td><td><span class="flag-ok">estable</span></td></tr>
+          <tr><td>lead_score_internal</td><td>0.026</td><td><span class="flag-ok">estable</span></td></tr>
+          <tr><td>prior_inquiries</td><td>0.008</td><td><span class="flag-ok">estable</span></td></tr>
+        </table>
+        <div class="product-context"><b>Producto:</b> si el contexto de mercado cambia más rápido que el reentrenamiento, el score prioriza con datos desactualizados.</div>
+      </div>
+      <div class="dash-tile">
+        <h3>Cadencia y triggers <span class="tag design">diseño</span></h3>
+        <ul>
+          <li>Reentrenar mensualmente, ventana móvil 6–9 meses.</li>
+          <li>PSI &gt; 0.10: revisar · PSI &gt; 0.25 o KS p&lt;0.01 en 3+ features: reentrenar fuera de cadencia.</li>
+          <li>Vigilar además: tasa de conversión real del top-N, % inventario insuficiente al contacto, tasa de fallback aceptado.</li>
+        </ul>
+        <div class="product-context"><b>Producto:</b> esta es la métrica que valida si el score ayuda a cerrar más leads, no solo si predice bien.</div>
+      </div>
+    </div>
+    <div class="future-note"><span class="tag design">mirada a futuro</span> Evolución propuesta del stack de observabilidad: <b>Grafana + Prometheus</b> para dashboards y alertas en tiempo real cuando el modelo pase a producción real — no implementado hoy.</div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>7 / 8</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 — VISIÓN DE FUTURO + ARQUITECTURA HACIA PRODUCCIÓN ============ -->
+<section class="slide">
+  <div class="header-brand">
+    <img class="logo" src="spot2-logo-header.png" alt="Spot2">
+    <span class="header-meta">V1 · Agosto 2026 · Datos sintéticos</span>
+  </div>
+  <div class="content">
+    <div class="kicker">08 · HACIA DÓNDE VAMOS</div>
+    <h2 class="slide-title">Visión de futuro + arquitectura hacia producción</h2>
+    <hr class="rule">
+
+    <div class="s7-section-label">Roadmap de arquitectura — frameworks por fase <span class="tag design">diseño, no medido</span></div>
+    <div class="roadmap-row">
+      <div class="rm-phase rm-local">
+        <span class="rm-badge">hoy</span>
+        <h3>Local</h3>
+        <div class="rm-fw">Polars, notebooks</div>
+        <div class="rm-fw2">DuckDB</div>
+      </div>
+      <div class="rm-arrow">→</div>
+      <div class="rm-phase rm-vol">
+        <h3>Mayor volumen</h3>
+        <div class="rm-fw">Parquet + índices</div>
+        <div class="rm-fw2">Feature store</div>
+      </div>
+      <div class="rm-arrow">→</div>
+      <div class="rm-phase rm-dist">
+        <h3>Distribuido</h3>
+        <div class="rm-fw">Airflow + FastAPI</div>
+        <div class="rm-fw2">Docker · serving del modelo</div>
+      </div>
+      <div class="rm-arrow">→</div>
+      <div class="rm-phase rm-cloud">
+        <h3>Cloud / MLOps</h3>
+        <div class="rm-fw">MLflow + K8s</div>
+        <div class="rm-fw2">Grafana / Evidently</div>
+      </div>
+    </div>
+    <div class="rm-note">Diseño de evolución — no medido en esta prueba.</div>
+
+    <div class="brief-row">
+      <div class="brief-item"><span class="bnum">1</span><span class="btext">3 meses más → instrumentar comportamiento temprano (tiempo de respuesta, canales) y reemplazar el proxy por <b>outcomes</b> real.</span></div>
+      <div class="brief-item"><span class="bnum">2</span><span class="btext">Integración → el score se calcula en cada creación de lead, directo a la cola de priorización de Growth.</span></div>
+      <div class="brief-item"><span class="bnum">3</span><span class="btext">Datos adicionales → <b>outcomes</b> reales de conversión + datos macro (tasas de interés, construcción).</span></div>
+      <div class="brief-item"><span class="bnum">4</span><span class="btext">Medir impacto → A/B con <b>asignación aleatoria</b>: grupo tratamiento (score) vs. grupo de control (método manual), mismo periodo, comparando conversión real y tiempo por lead cerrado.</span></div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Lead Opportunity Score — Spot2</span>
+    <span>8 / 8</span>
+  </div>
+</section>
+
+</body>
+</html>

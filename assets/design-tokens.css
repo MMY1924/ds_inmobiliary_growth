@@ -1,0 +1,78 @@
+/*
+  Design tokens — extraídos verbatim de assets/one_pager.html (fuente real del
+  one_pager.pdf entregado), NO inventados. Cualquier entregable de comunicación
+  posterior (slides, decks) debe consumir estos valores tal cual, sin redefinir
+  colores/tipografía distintos a los del one-pager ya aprobado.
+
+  Colores de gráficos (barras, líneas) tomados de src/viz.py — la misma paleta
+  usada en el gráfico embebido del one-pager (Hoy=BLUE_LIGHT, Con LOS=GOOD).
+*/
+
+:root {
+  /* Tipografía — igual que html,body del one-pager */
+  --font-body: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  /* Texto */
+  --ink-body: #16202b;        /* html,body color */
+  --ink-heading: #12202f;     /* h1, h2, .problem-box b, .closing p */
+  --ink-subtitle: #5a6472;    /* .subtitle */
+  --ink-muted: #7a8493;       /* .owner, .chart-caption */
+  --border-rule: #d8dce1;     /* .closing border-top */
+  --border-heading-rule: #12202f; /* hr.rule */
+
+  /* Acento azul — borde de "El problema", header/rule */
+  --accent-blue: #2a78d6;
+
+  /* Verde — borde y fondo de "Oportunidad cuantificada", badge REAL */
+  --green-border: #0d6b2c;
+  --green-tag-bg: #e3f6e9;
+  --green-tag-text: #0d6b2c;
+  --opportunity-bg: rgba(232,247,237,0.92);
+
+  /* Fondo de caja "El problema" */
+  --problem-bg: rgba(244,246,248,0.92);
+
+  /* Badge "proyectado" */
+  --proj-tag-bg: #eef1f5;
+  --proj-tag-text: #55606c;
+
+  /* Fondo del contenedor del gráfico */
+  --chart-wrap-bg: rgba(252,252,251,0.90);
+
+  /* Superficie de página (fallback si no hay watermark) */
+  --page-surface: #ffffff;
+
+  /* ---- Paleta de gráficos (src/viz.py) — bar/line charts ---- */
+  --chart-blue: #2a78d6;        /* BLUE — identidad primaria */
+  --chart-blue-light: #9ec5f4;  /* BLUE_LIGHT — referencia/"hoy" */
+  --chart-orange: #eb6834;      /* ORANGE — comparación naive */
+  --chart-aqua: #1baf7a;        /* AQUA */
+  --chart-good: #0ca30c;        /* GOOD — resultado positivo */
+  --chart-critical: #d03b3b;    /* CRITICAL */
+  --chart-ink-primary: #0b0b0b;
+  --chart-ink-secondary: #52514e;
+  --chart-ink-muted: #898781;
+  --chart-gridline: #e1e0d9;
+  --chart-baseline: #c3c2b7;
+  --chart-surface: #fcfcfb;
+}
+
+/* ---------------------------------------------------------------------
+   Marca de agua Spot2 — mismo tratamiento que el one-pager: posición
+   absoluta anclada al tamaño físico exacto de la página (position:fixed
+   produce un bug de recorte en el motor de paginación de Chrome/print,
+   documentado durante la construcción del one-pager). Imagen fuente:
+   assets/spot2-watermark.png (convertida desde .avif original con Pillow).
+   --------------------------------------------------------------------- */
+.watermark {
+  position: absolute;
+  top: 0; left: 0;
+  background-image: url("spot2-watermark.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 205mm 205mm;   /* Carta 215.9x279.4mm en el one-pager;
+                                      re-derivar proporcionalmente para 16:9 */
+  opacity: 0.12;                  /* techo de opacidad usado en el one-pager */
+  z-index: -1;
+  pointer-events: none;
+}
