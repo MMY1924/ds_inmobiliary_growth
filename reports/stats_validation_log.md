@@ -251,3 +251,19 @@ Bootstrap CI diferencia (combinado − naive interno): **[-0.102, +0.026]** (inc
 **Verificación del impacto real:** los valores as-of resultantes están dentro de ±2% de la mediana estática (leakage) original por sector — el nivel de precios no varía mucho en el tiempo en estos datos sintéticos. El AUC univariado de `budget_market_ratio_sale` (que depende de esta variable) pasó de 0.5093 a 0.5075 — diferencia dentro del ruido, no cambia ninguna conclusión de Fase 4.
 
 **Relevancia práctica de esta sección:** ambas fugas eran reales y la corrección era necesaria por integridad metodológica (el código debe hacer lo que dice hacer), pero ninguna cambió una sola conclusión de negocio ya reportada — se verificó explícitamente en vez de asumirlo, siguiendo la misma regla transversal que gobierna el resto del proyecto. Pipeline completo (`01`→`06` + notebook narrativo) re-ejecutado desde cero tras el fix, 0 errores.
+
+---
+
+## §O — Registro consolidado de las 5 fugas de datos encontradas (índice, no duplica detalle)
+
+Tabla de referencia rápida — cada fuga tiene su detalle completo en la sección/archivo citado; esta tabla solo consolida las 5 en un solo lugar para no tener que recorrer todos los reports para verlas juntas (fusionado desde `reports/bitacora.md` al archivar ese documento).
+
+| ID | Descripción | Encontrada en | Corrección | Impacto verificado | Detalle completo |
+|---|---|---|---|---|---|
+| **L1** | `availability_snapshot`↔`inquiries` sin corte de fecha — 65.06% de pares caen en el futuro, 7.62% de inquiries sin snapshot pasado | Fase 1 | As-of join obligatorio (`snapshot_date ≤ inquiry_at`) en todo el proyecto | Leakage trap de mayor severidad del dataset original | `reports/data_quality_log.md` §13 |
+| **L2** | `asked_visit` y campos propios de `inquiries` como feature — correlaciona con el target (chi²=224.63, p=8.9e-51) pero no existe en t=0 | Fase 3–4 | Excluida como feature de producción | Reintroducirla infla AUC 0.49→0.57 (test), 0.50→0.61 (CV) — confirma que excluirla era necesario | `reports/experiments_log.md`, §H/§K de este archivo |
+| **L3** | Pool de spots sin filtro `created_at ≤ ref_date` en `build_inventory_availability` — hasta 76% de spots "del futuro" en el pool crudo | Auditoría (`validation_audit.md`, C2) | Filtro `pool[pool["created_at"] <= ref_date]` en `_match_candidates` | Nulo en la práctica — `availability_snapshot` nunca predata la creación de su propio spot (0/30,000), el bug ya estaba filtrado implícitamente | §N de este archivo |
+| **L4** | `sector_median_price_sqm_sale` sin corte temporal — hasta 76.5% de spots futuros para leads tempranos | Auditoría (`validation_audit.md`, C3) | Mediana acumulada as-of vía `merge_asof` | Valores dentro de ±2%, AUC univariado 0.5093→0.5075 — diferencia de ruido | §N de este archivo |
+| **L5** | Regla "evidencia antes de decisión" rota en 3 celdas del notebook narrativo (afirmaban resultados sin código de respaldo inmediato) | Auditoría (`validation_audit.md`, C4) | 4 celdas de código nuevas insertadas, recalculando en vivo cada resultado citado | Trazabilidad restaurada — no es leakage de datos, es leakage de confianza en el documento | `reports/validation_audit.md` |
+
+**Por qué esto importa más que un número de performance:** el hallazgo central de Fase 4 (AUC≈0.49, sin señal) solo es creíble porque se probó activamente que no era un error — reintroducir una fuga conocida (L2) recupera exactamente la magnitud de AUC "artificial" que uno esperaría, confirmando que el modelo honesto es el correcto, no uno mal implementado.

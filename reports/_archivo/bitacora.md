@@ -1,5 +1,11 @@
 # Bitácora Spot2 — Lead Opportunity Score
 
+> **Archivada en Fase 3 de depuración final (Plan_ejecucion.md).** Su contenido ya vive
+> consolidado en el notebook narrativo y en los PDF finales; la única pieza única que tenía
+> — la tabla central de las 5 fugas de datos (L1–L5) — se fusionó en
+> `reports/stats_validation_log.md` §O antes de archivar este documento. Se conserva aquí
+> solo como registro histórico de la sesión, no como fuente de evidencia activa.
+
 > Guardada en disco a partir del artifact "Bitácora Spot2" publicado durante la sesión
 > (`https://claude.ai/code/artifact/aaf19a86-b77b-44d6-a152-5fc8b7a808de`), recuperado vía
 > WebFetch verbatim y transcrito aquí sin resumir. Fuente prioritaria de contenido para
